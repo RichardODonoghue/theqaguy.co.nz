@@ -31,21 +31,23 @@ export function register() {
     traceExporter: new OTLPTraceExporter({
       url: `${otelEndpoint}/v1/traces`,
     }),
-    metricReader: new PeriodicExportingMetricReader({
-      exporter: new OTLPMetricExporter({
-        url: `${otelEndpoint}/v1/metrics`,
+    metricReaders: [
+      new PeriodicExportingMetricReader({
+        exporter: new OTLPMetricExporter({
+          url: `${otelEndpoint}/v1/metrics`,
+        }),
       }),
-    }),
-    logRecordProcessor: new BatchLogRecordProcessor(
-      new OTLPLogExporter({
-        url: `${otelEndpoint}/v1/logs`,
-      }),
-      {
+    ],
+    logRecordProcessors: [
+      new BatchLogRecordProcessor({
+        exporter: new OTLPLogExporter({
+          url: `${otelEndpoint}/v1/logs`,
+        }),
         maxExportBatchSize: 1000,
         scheduledDelayMillis: 10000,
         exportTimeoutMillis: 60000,
-      }
-    ),
+      }),
+    ],
     instrumentations: [
       getNodeAutoInstrumentations({
         '@opentelemetry/instrumentation-winston': {
